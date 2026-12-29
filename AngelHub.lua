@@ -69,6 +69,8 @@ local options = {
 }
 
 local states = {}
+local camera = workspace.CurrentCamera
+local normalZoom = player.CameraMaxZoomDistance
 
 for index, optionName in ipairs(options) do
     local row = Instance.new("Frame")
@@ -101,7 +103,7 @@ for index, optionName in ipairs(options) do
     Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 7)
 
     states[optionName] = false
-    toggle.Activated:Connect(function()
+    toggle.Activated:Connect(function(toggle.Activated:Connect(function())
         states[optionName] = not states[optionName]
         toggle.Text = states[optionName] and "ON" or "OFF"
         toggle.BackgroundColor3 = states[optionName]
