@@ -105,6 +105,13 @@ for index, optionName in ipairs(options) do
     states[optionName] = false
     toggle.Activated:Connect(function(toggle.Activated:Connect(function())
         states[optionName] = not states[optionName]
+if optionName == "Zoom" then
+    if states[optionName] then
+        player.CameraMaxZoomDistance = 30
+    else
+        player.CameraMaxZoomDistance = 12
+    end
+end
         toggle.Text = states[optionName] and "ON" or "OFF"
         toggle.BackgroundColor3 = states[optionName]
             and Color3.fromRGB(40, 160, 90)
