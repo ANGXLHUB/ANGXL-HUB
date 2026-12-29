@@ -1,6 +1,6 @@
 
 --========================================
---             ANGEL HUB 5.0
+             ANGEL HUB 5.0
 --========================================
 
 local Players = game:GetService("Players")
