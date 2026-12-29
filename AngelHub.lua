@@ -65,6 +65,7 @@ local options = {
     "Stamina (visual)",
     "Velocidad (visual)",
     "Zoom",
+    "traspasa paredes"
 }
 
 local states = {}
