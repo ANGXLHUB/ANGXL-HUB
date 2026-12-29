@@ -1,46 +1,142 @@
 
 --========================================
---              ANGEL HUB
+--             ANGEL HUB 3.1
 --========================================
 
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local old = playerGui:FindFirstChild("ANGEL_HUB")
 if old then old:Destroy() end
 
+local BLUE = Color3.fromRGB(25,100,210)
+local DARK = Color3.fromRGB(15,22,38)
+local WHITE = Color3.new(1,1,1)
+local GRAY = Color3.fromRGB(35,45,65)
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "ANGEL_HUB"
 gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
-local BLUE = Color3.fromRGB(25,100,210)
-local DARK = Color3.fromRGB(15,22,38)
-local WHITE = Color3.new(1,1,1)
+-- VENTANA PRINCIPAL
 
 local main = Instance.new("Frame")
+main.Name = "Main"
 main.Size = UDim2.fromOffset(560,390)
 main.Position = UDim2.new(.5,-280,.5,-195)
 main.BackgroundColor3 = DARK
 main.BorderSizePixel = 0
+main.Visible = false
 main.Parent = gui
 
 Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
 
-local header = Instance.new("TextLabel")
+local mainScale = Instance.new("UIScale")
+mainScale.Scale = 0.85
+mainScale.Parent = main
+
+-- ENCABEZADO
+
+local header = Instance.new("Frame")
 header.Size = UDim2.new(1,0,0,48)
 header.BackgroundColor3 = BLUE
-header.Text = "ANGEL HUB"
-header.TextColor3 = WHITE
-header.TextSize = 23
-header.Font = Enum.Font.GothamBold
+header.BorderSizePixel = 0
 header.Parent = main
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,-55,1,0)
+title.Position = UDim2.fromOffset(12,0)
+title.BackgroundTransparency = 1
+title.Text = "ANGEL HUB"
+title.TextColor3 = WHITE
+title.TextSize = 23
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.fromOffset(36,36)
+closeButton.Position = UDim2.new(1,-42,0,6)
+closeButton.BackgroundColor3 = Color3.fromRGB(190,45,55)
+closeButton.Text = "X"
+closeButton.TextColor3 = WHITE
+closeButton.TextSize = 18
+closeButton.Font = Enum.Font.GothamBold
+closeButton.Parent = header
+
+Instance.new("UICorner",closeButton).CornerRadius = UDim.new(0,8)
+
+-- BOTÓN FLOTANTE
+
+local floating = Instance.new("TextButton")
+floating.Size = UDim2.fromOffset(65,65)
+floating.Position = UDim2.new(0,20,.5,-32)
+floating.BackgroundColor3 = BLUE
+floating.Text = "ANGEL"
+floating.TextColor3 = WHITE
+floating.TextSize = 12
+floating.Font = Enum.Font.GothamBold
+floating.Visible = true
+floating.Parent = gui
+
+Instance.new("UICorner",floating).CornerRadius = UDim.new(1,0)
+
+-- ANIMACIONES
+
+local busy = false
+
+local function openWindow()
+    if busy or main.Visible then return end
+    busy = true
+
+    floating.Visible = false
+    main.Visible = true
+    mainScale.Scale = 0.85
+
+    local tween = TweenService:Create(
+        mainScale,
+        TweenInfo.new(0.35,Enum.EasingStyle.Back,Enum.EasingDirection.Out),
+        {Scale = 1}
+    )
+
+    tween:Play()
+    tween.Completed:Wait()
+    busy = false
+end
+
+local function closeWindow()
+    if busy or not main.Visible then return end
+    busy = true
+
+    local tween = TweenService:Create(
+        mainScale,
+        TweenInfo.new(0.25,Enum.EasingStyle.Quart,Enum.EasingDirection.In),
+        {Scale = 0.85}
+    )
+
+    tween:Play()
+    tween.Completed:Wait()
+
+    main.Visible = false
+    floating.Visible = true
+    mainScale.Scale = 1
+    busy = false
+end
+
+closeButton.MouseButton1Click:Connect(closeWindow)
+floating.MouseButton1Click:Connect(openWindow)
+
+-- CONTENEDORES
 
 local sidebar = Instance.new("Frame")
 sidebar.Position = UDim2.fromOffset(0,48)
 sidebar.Size = UDim2.new(0,150,1,-48)
 sidebar.BackgroundColor3 = Color3.fromRGB(10,16,29)
+sidebar.BorderSizePixel = 0
 sidebar.Parent = main
 
 local content = Instance.new("Frame")
@@ -52,6 +148,8 @@ content.Parent = main
 local pages = {}
 local states = {}
 local savedStates = {}
+
+-- CREAR PÁGINAS
 
 local function createPage(name)
     local page = Instance.new("ScrollingFrame")
@@ -88,7 +186,7 @@ end
 local function addToggle(page,name)
     local button = Instance.new("TextButton")
     button.Size = UDim2.new(1,-10,0,42)
-    button.BackgroundColor3 = Color3.fromRGB(35,45,65)
+    button.BackgroundColor3 = GRAY
     button.TextColor3 = WHITE
     button.TextSize = 15
     button.Font = Enum.Font.GothamBold
@@ -104,8 +202,7 @@ local function addToggle(page,name)
         local enabled = states[name]
 
         button.Text = name..(enabled and " [ON]" or " [OFF]")
-        button.BackgroundColor3 = enabled and BLUE
-            or Color3.fromRGB(35,45,65)
+        button.BackgroundColor3 = enabled and BLUE or GRAY
     end)
 end
 
@@ -123,7 +220,7 @@ local function addButton(page,name,callback)
     button.MouseButton1Click:Connect(callback)
 end
 
--- PAGINAS
+-- CUATRO APARTADOS
 
 local home = createPage("Inicio")
 local assistance = createPage("Asistencia")
@@ -136,7 +233,7 @@ addLabel(home,"BIENVENIDO A ANGEL HUB")
 addLabel(home,"Nombre: "..player.Name)
 addLabel(home,"Jugador: "..player.DisplayName)
 addLabel(home,"ID: "..player.UserId)
-addLabel(home,"Versión: 3.0")
+addLabel(home,"Versión: 3.1")
 
 -- ASISTENCIA
 
@@ -148,7 +245,7 @@ addToggle(assistance,"Asistencia visual")
 addLabel(esp,"ESP Y DETECCIÓN")
 addToggle(esp,"ESP de jugadores")
 addToggle(esp,"Detector de Goofys")
-addLabel(esp,"Funciones visuales pendientes de integración.")
+addLabel(esp,"Funciones pendientes de integración.")
 
 -- CONFIGURACIÓN
 
@@ -171,8 +268,7 @@ addButton(config,"CARGAR CONFIGURACIÓN",function()
                 if button:IsA("TextButton")
                 and button.Text:match("^(.-) %[") == name then
                     button.Text = name..(value and " [ON]" or " [OFF]")
-                    button.BackgroundColor3 = value and BLUE
-                        or Color3.fromRGB(35,45,65)
+                    button.BackgroundColor3 = value and BLUE or GRAY
                 end
             end
         end
@@ -213,5 +309,6 @@ for i,name in ipairs(names) do
 end
 
 showPage("Inicio")
+openWindow()
 
-print("ANGEL HUB iniciado correctamente")
+print("ANGEL HUB 3.1 iniciado")
