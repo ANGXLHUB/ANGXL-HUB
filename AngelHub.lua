@@ -30,7 +30,7 @@ Instance.new("UICorner", openButton).CornerRadius = UDim.new(1, 0)
 
 local panel = Instance.new("Frame")
 panel.Name = "MainPanel"
-panel.Size = UDim2.new(0, 270, 0, 330)
+panel.Size = UDim2.new(0, 270, 0, 380)
 panel.Position = UDim2.new(0.5, -135, 0.5, -165)
 panel.BackgroundColor3 = Color3.fromRGB(25, 55, 105)
 panel.Visible = false
